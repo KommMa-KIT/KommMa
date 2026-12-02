@@ -17,6 +17,7 @@ import { selectGraphEdges, selectGraphError, selectGraphLoading } from '../../..
 import { LEGEND_RELATION_TYPES, RELATION_TYPE_CONFIG } from '../../../types/graphTypes';
 import GraphViewCanvas from './GraphViewCanvas';
 import ResultMeasureCompactList from '../result-measure/compact-card/ResultMeasureCompactList';
+import FullscreenPanel from '../../common/FullscreenPanel';
 
 // --- Constants ---
 
@@ -106,12 +107,17 @@ const GraphView = () => {
               <p className="text-red-600">{error}</p>
             </div>
           ) : (
-            <GraphViewCanvas
-              measures={rankedMeasures}
-              edges={edges}
-              selectedMeasureId={selectedMeasureId}
-              onSelectMeasure={handleSelectMeasure}
-            />
+            <FullscreenPanel>
+              {(isFullscreen) => (
+                <GraphViewCanvas
+                    measures={rankedMeasures}
+                    edges={edges}
+                    selectedMeasureId={selectedMeasureId}
+                    onSelectMeasure={handleSelectMeasure}
+                    height={isFullscreen ? '100%' : 600}
+                  />
+              )}
+            </FullscreenPanel>
           )}
         </div>
       </div>

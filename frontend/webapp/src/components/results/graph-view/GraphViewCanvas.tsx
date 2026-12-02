@@ -48,8 +48,8 @@ interface GraphViewCanvasProps {
   selectedMeasureId: string | null;
   /** Callback fired when the user clicks a node or clears selection via the canvas. */
   onSelectMeasure: (id: string | null) => void;
-  /** Canvas height in pixels. Defaults to 600. */
-  height?: number;
+  /** Canvas height: a number in pixels or any CSS value such as '100%'. Defaults to 600. */
+  height?: number | string;
 }
 
 // --- Constants ---
@@ -205,7 +205,7 @@ const GraphViewCanvas = ({
   return (
     <div
       className="relative w-full bg-gray-50 rounded-lg border-2 border-gray-200 overflow-hidden"
-      style={{ height: `${height}px` }}
+      style={{ height: typeof height === 'number' ? `${height}px` : height }}
     >
       <GraphCanvas
         nodes={nodes}
