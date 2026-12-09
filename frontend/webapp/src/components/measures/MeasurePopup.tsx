@@ -141,6 +141,7 @@ const MeasurePopup = ({ measure, open, onOpenChange }: MeasurePopupProps) => {
             </div>
 
             {/* Popularity badge — icon + optional comment inline */}
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Soziale Akzeptanz</h3>
             <div className={`inline-flex items-center gap-1 px-2 py-0.1 rounded-full ${getPopularityColor(measure.popularity)}`}>
               <Users className="h-4 w-4" />
               <span className="text-sm font-semibold">
