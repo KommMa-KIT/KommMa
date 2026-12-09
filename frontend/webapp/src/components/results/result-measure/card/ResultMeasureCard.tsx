@@ -99,6 +99,29 @@ const renderCostScale = (costScale: number, totalCost: number) => {
   );
 };
 
+/**
+ * Rounds a value to half of its integer digits and formats it with German
+ * number formatting (thousands ".", decimal ","). With n = length of the
+ * integer part, the value is rounded to the nearest multiple of
+ * 10^floor(n / 2), so that roughly the leading half of the digits remains
+ * significant, e.g.:
+ *   123456 → 123000, 234567 → 235000, 1234567 → 1235000, 123 → 120, 12 → 10, 1 → 1.
+ * Negative values are rounded by magnitude, so -234567 → -235000.
+ * Display only: the underlying value is never modified, so sorting, scoring
+ * and colour logic keep working on the exact numbers.
+ *
+ * @param value  Raw value to display.
+ */
+const formatRounded = (value: number): string => {
+  const abs = Math.abs(value);
+  const digits = String(Math.floor(abs)).length;
+  const step = Math.pow(10, Math.floor(digits / 2));
+
+  /* "|| 0" normalises -0 (e.g. from -0.4) to 0 so no "-0" is displayed. */
+  const rounded = Math.sign(value) * Math.round(abs / step) * step || 0;
+  return rounded.toLocaleString('de-DE');
+};
+
 // --- Component ---
 
 /**
@@ -317,7 +340,7 @@ const ResultMeasureCard = ({
               <div className="flex flex-col">
                 <span className="text-xs text-gray-500">Investitionskosten</span>
                 <span className="font-semibold text-gray-900 text-sm">
-                  {result.investmentCost.toLocaleString('de-DE')} €
+                  {formatRounded(result.investmentCost)} €
                 </span>
               </div>
             </div>
@@ -328,7 +351,7 @@ const ResultMeasureCard = ({
               <div className="flex flex-col">
                 <span className="text-xs text-gray-500">Laufende Kosten</span>
                 <span className={`font-semibold text-sm ${result.ongoingCost < 0 ? 'text-green-600' : 'text-gray-900'}`}>
-                  {result.ongoingCost.toLocaleString('de-DE')} €/Jahr
+                  {formatRounded(result.ongoingCost)} €/Jahr
                 </span>
               </div>
             </div>
@@ -339,7 +362,7 @@ const ResultMeasureCard = ({
               <div className="flex flex-col">
                 <span className="text-xs text-gray-500">Kostenbilanz</span>
                 <span className={`font-semibold text-sm ${result.totalCost < 0 ? 'text-green-600' : 'text-gray-900'}`}>
-                  {result.totalCost.toLocaleString('de-DE')} €
+                  {formatRounded(result.totalCost)} €
                 </span>
               </div>
             </div>
@@ -350,7 +373,7 @@ const ResultMeasureCard = ({
               <div className="flex flex-col">
                 <span className="text-xs text-gray-500">CO₂-Einsparung (einm.)</span>
                 <span className="font-semibold text-green-600 text-sm">
-                  {result.onetimeEmissionSavings.toLocaleString('de-DE')} kg
+                  {formatRounded(result.onetimeEmissionSavings / 1000)} t
                 </span>
               </div>
             </div>
@@ -361,7 +384,7 @@ const ResultMeasureCard = ({
               <div className="flex flex-col">
                 <span className="text-xs text-gray-500">CO₂-Einsparung (jährl.)</span>
                 <span className="font-semibold text-green-600 text-sm">
-                  {result.ongoingEmissionSavings.toLocaleString('de-DE')} kg/Jahr
+                  {formatRounded(result.ongoingEmissionSavings / 1000)} t/Jahr
                 </span>
               </div>
             </div>

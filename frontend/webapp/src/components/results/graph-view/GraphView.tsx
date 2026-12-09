@@ -17,6 +17,7 @@ import { selectGraphEdges, selectGraphError, selectGraphLoading } from '../../..
 import { LEGEND_RELATION_TYPES, RELATION_TYPE_CONFIG } from '../../../types/graphTypes';
 import GraphViewCanvas from './GraphViewCanvas';
 import ResultMeasureCompactList from '../result-measure/compact-card/ResultMeasureCompactList';
+import FullscreenPanel from '../../common/FullscreenPanel';
 
 // --- Constants ---
 
@@ -77,6 +78,21 @@ const GraphView = () => {
       {/* Left panel (2/3 width) — graph canvas and edge legend */}
       <div className="xl:col-span-2 space-y-4">
 
+        {/* Edge type legend — generated from RELATION_TYPE_CONFIG; types with showInLegend: false are omitted */}
+        <div className="bg-white rounded-lg shadow-sm p-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {LEGEND_RELATION_TYPES.map((type) => {
+              const { label, legendColor } = RELATION_TYPE_CONFIG[type];
+              return (
+                <div key={type} className="flex items-center gap-2">
+                  <div className="w-8 h-1 rounded" style={{ backgroundColor: legendColor }}></div>
+                  <span className="text-sm text-gray-700">{label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        
         {/* Graph canvas — three render states: loading spinner, error, canvas */}
         <div className="bg-white rounded-lg shadow-sm overflow-hidden">
           {loading ? (
@@ -91,29 +107,18 @@ const GraphView = () => {
               <p className="text-red-600">{error}</p>
             </div>
           ) : (
-            <GraphViewCanvas
-              measures={rankedMeasures}
-              edges={edges}
-              selectedMeasureId={selectedMeasureId}
-              onSelectMeasure={handleSelectMeasure}
-            />
+            <FullscreenPanel>
+              {(isFullscreen) => (
+                <GraphViewCanvas
+                    measures={rankedMeasures}
+                    edges={edges}
+                    selectedMeasureId={selectedMeasureId}
+                    onSelectMeasure={handleSelectMeasure}
+                    height={isFullscreen ? '100%' : 600}
+                  />
+              )}
+            </FullscreenPanel>
           )}
-        </div>
-
-        {/* Edge type legend — generated from RELATION_TYPE_CONFIG; types with showInLegend: false are omitted */}
-        <div className="bg-white rounded-lg shadow-sm p-4">
-          <h4 className="font-semibold text-gray-900 mb-3">Legende</h4>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {LEGEND_RELATION_TYPES.map((type) => {
-              const { label, legendColor } = RELATION_TYPE_CONFIG[type];
-              return (
-                <div key={type} className="flex items-center gap-2">
-                  <div className="w-8 h-1 rounded" style={{ backgroundColor: legendColor }}></div>
-                  <span className="text-sm text-gray-700">{label}</span>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </div>
 
