@@ -172,24 +172,21 @@ const InputField = ({ field, categoryIndex, level = 0 }: InputFieldProps) => {
 
           {/* Concrete input control (centre column) */}
           <div className="flex-1 pt-2">
-            <div className="flex items-center">
-              <div className="flex-1">
-                {renderInputField()}
-                {/* Prefill indicator — shown when the value is sourced externally
-                    and the user has not yet overridden it individually */}
-                {hasSource && !isIndividual && (
-                  <p className="mt-1 text-xs text-gray-500 italic">
+            {renderInputField()}
+
+            {/* Source row — prefill hint and source tooltip side by side below the input.
+                The hint is only shown while the value is sourced externally and the
+                user has not yet overridden it individually. */}
+            {hasSource && (
+              <div className="mt-1 flex items-center justify-center gap-1">
+                {!isIndividual && (
+                  <p className="text-xs text-gray-500 italic">
                     Durchschnittswert (nicht individuell)
                   </p>
                 )}
+                <SourceTooltip source={source} />
               </div>
-
-              {/* Fixed-width slot reserving space for the source tooltip so the
-                  input width remains stable whether or not a tooltip is present */}
-              <div className="w-8 flex justify-center">
-                {hasSource && <SourceTooltip source={source} />}
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Field description (right column) */}
