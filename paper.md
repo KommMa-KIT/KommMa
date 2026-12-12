@@ -4,21 +4,21 @@ tags:
   - Python
   - React
 authors:
-  - name: Kushagra Chopda 
-    equal-contrib: true
-    affiliation: 1
-  - name: Jonas Dorner
-    equal-contrib: true
-    affiliation: 1
   - name: Yannic Flad
     email: flad.yannic@gmail.com
     equal-contrib: true
     corresponding: true
     affiliation: 1
-  - name: David Höfler 
+  - name: Jonas Dorner
     equal-contrib: true
     affiliation: 1
   - name: Micha Ludwig
+    equal-contrib: true
+    affiliation: 1
+  - name: David Höfler 
+    equal-contrib: true
+    affiliation: 1
+  - name: Kushagra Chopda 
     equal-contrib: true
     affiliation: 1
   - name: Sara Dicks
