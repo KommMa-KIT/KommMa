@@ -189,6 +189,9 @@ const resultSlice = createSlice({
       state.measureStatus.implemented = state.measureStatus.implemented.filter((x) => x !== id);
       state.measureStatus.infeasible  = state.measureStatus.infeasible.filter((x) => x !== id);
     },
+
+    /** Resets the entire results slice to its initial state (e.g. when starting a new analysis). */
+    reset: () => initialState,
   },
   extraReducers: (builder) => {
     builder
@@ -218,6 +221,7 @@ export const {
   setRankingWeights,
   setFilters, clearFilters,
   markAsImplemented, markAsInfeasible, unmarkMeasure,
+  reset,
 } = resultSlice.actions;
 
 // --- Basic selectors ---

@@ -50,13 +50,27 @@ jest.mock('../components/start/ReferenceCommuneCard', () =>
 
 const mockFetchReferenceCommune = jest.fn();
 const mockSetCurrentCategory    = jest.fn();
+const mockResetCommunity        = jest.fn();
+const mockResetUi               = jest.fn();
+const mockResetResults          = jest.fn();
+const mockClearSearch           = jest.fn();
 
 jest.mock('../../src/store/CommunitySlice', () => ({
   fetchReferenceCommune: (id: string) => mockFetchReferenceCommune(id),
+  reset: () => mockResetCommunity(),
 }));
 
 jest.mock('../../src/store/UISlice', () => ({
   setCurrentCategory: (c: string) => mockSetCurrentCategory(c),
+  reset: () => mockResetUi(),
+}));
+
+jest.mock('../../src/store/ResultSlice', () => ({
+  reset: () => mockResetResults(),
+}));
+
+jest.mock('../../src/store/MeasureSlice', () => ({
+  clearSearch: () => mockClearSearch(),
 }));
 
 // Controllable fetch mock — reassigned per test in beforeEach
@@ -108,6 +122,10 @@ describe('StartPage', () => {
     // Default: plain action objects so dispatch() never throws
     mockFetchReferenceCommune.mockReturnValue({ type: 'community/fetchReference' });
     mockSetCurrentCategory.mockReturnValue({ type: 'ui/setCurrentCategory' });
+    mockResetCommunity.mockReturnValue({ type: 'community/reset' });
+    mockResetUi.mockReturnValue({ type: 'ui/reset' });
+    mockResetResults.mockReturnValue({ type: 'results/reset' });
+    mockClearSearch.mockReturnValue({ type: 'measures/clearSearch' });
   });
 
   // --- Static hero content --------------------------------------------------
@@ -147,6 +165,18 @@ describe('StartPage', () => {
     mockGetReferenceCommunesList.mockResolvedValue([]);
     await act(async () => renderPage());
     fireEvent.click(screen.getByText(/Neue Analyse starten/));
+    expect(mockNavigate).toHaveBeenCalledWith('/input');
+  });
+
+  it('resets the session state before navigating when "Neue Analyse starten" clicked', async () => {
+    fetchImpl = () => Promise.resolve({ ok: true, json: async () => [] });
+    mockGetReferenceCommunesList.mockResolvedValue([]);
+    await act(async () => renderPage());
+    fireEvent.click(screen.getByText(/Neue Analyse starten/));
+    expect(mockResetCommunity).toHaveBeenCalled();
+    expect(mockResetUi).toHaveBeenCalled();
+    expect(mockResetResults).toHaveBeenCalled();
+    expect(mockClearSearch).toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith('/input');
   });
 
@@ -256,6 +286,39 @@ describe('StartPage', () => {
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/input'));
     expect(mockFetchReferenceCommune).toHaveBeenCalledWith('r1');
+  });
+
+  it('resets the session state before loading the reference commune on card select', async () => {
+    fetchImpl = () => Promise.resolve({ ok: true, json: async () => [] });
+    mockGetReferenceCommunesList.mockResolvedValue(COMMUNES);
+    mockFetchReferenceCommune.mockReturnValue(() => Promise.resolve({}));
+    mockSetCurrentCategory.mockReturnValue({ type: 'ui/setCurrentCategory' });
+
+    const store = buildStore();
+    await act(async () =>
+      render(
+        <MemoryRouter>
+          <Provider store={store}>
+            <StartPage />
+          </Provider>
+        </MemoryRouter>
+      )
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('commune-card-r1'));
+    });
+
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/input'));
+    expect(mockResetCommunity).toHaveBeenCalled();
+    expect(mockResetUi).toHaveBeenCalled();
+    expect(mockResetResults).toHaveBeenCalled();
+    expect(mockClearSearch).toHaveBeenCalled();
+    // Reset must happen before the reference commune data is fetched,
+    // so the prefill is not wiped out by the reset
+    const resetOrder = mockResetCommunity.mock.invocationCallOrder[0];
+    const fetchOrder = mockFetchReferenceCommune.mock.invocationCallOrder[0];
+    expect(resetOrder).toBeLessThan(fetchOrder);
   });
 
   // --- Reference commune section heading ------------------------------------

@@ -15,8 +15,10 @@ import { useDispatch } from 'react-redux';
 import Button from '../components/common/Button';
 import { API_BASE_URL, SHOW_OUTDATED_DATA_WARNING } from '../config';
 import ImportButton from '../components/start/ImportButton';
-import { fetchReferenceCommune } from '../store/CommunitySlice';
-import { setCurrentCategory } from '../store/UISlice';
+import { fetchReferenceCommune, reset as resetCommunity } from '../store/CommunitySlice';
+import { setCurrentCategory, reset as resetUi } from '../store/UISlice';
+import { reset as resetResults } from '../store/ResultSlice';
+import { clearSearch } from '../store/MeasureSlice';
 import { ReferenceCommunePreview } from '../types/inputTypes';
 import { communityService } from '../services/CommunityService';
 import ReferenceCommuneCard from '../components/start/ReferenceCommuneCard';
@@ -148,13 +150,39 @@ const StartPage = () => {
   // --- Handlers ---
 
   /**
+   * Resets all session-related Redux state so that a new analysis starts from
+   * a clean slate — equivalent to reloading the page. Clears commune identity
+   * and inputs, UI progress (category, validation errors), previous results,
+   * and the measure search filter. Must run before any new data is loaded
+   * (e.g. reference commune prefill) so the fresh data is not wiped out.
+   */
+  const resetSession = () => {
+    dispatch(resetCommunity());
+    dispatch(resetUi());
+    dispatch(resetResults());
+    dispatch(clearSearch());
+  };
+
+  /**
+   * Starts a new analysis: resets the session state and navigates to the
+   * input page, which then begins at the Start category with empty inputs.
+   */
+  const handleStartNewAnalysis = () => {
+    resetSession();
+    navigate('/input');
+  };
+
+  /**
    * Fetches the full data for the selected reference commune, sets the input
    * page to the General category, and navigates to the input page.
+   * The session state is reset first so no values from a previous analysis
+   * leak into the reference commune prefill.
    * Errors are logged but not surfaced — the user remains on the start page
    * if the dispatch fails.
    */
   const handleSelectReferenceCommune = async (id: string) => {
     try {
+      resetSession();
       await dispatch(fetchReferenceCommune(id));
       dispatch(setCurrentCategory('General'));
       navigate('/input');
@@ -231,7 +259,7 @@ const StartPage = () => {
 
           {/* Primary action buttons */}
           <div className="flex flex-col sm:flex-row gap-4">
-            <Button size="lg" onClick={() => navigate('/input')} className="gap-2">
+            <Button size="lg" onClick={handleStartNewAnalysis} className="gap-2">
               Neue Analyse starten
               <ArrowRight className="h-5 w-5" />
             </Button>
