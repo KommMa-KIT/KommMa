@@ -22,6 +22,8 @@ Instances are **not** thread-safe by default.  Each request should either create
 its own processor or protect shared instances with external synchronisation.
 """
 
+import re
+
 import pandas as pd
 from pathlib import Path
 from typing import Any
@@ -115,8 +117,43 @@ class BaseExcelProcessor:
         @return: Cleaned identifier string (e.g. ``"kommunaler_haushalt"``).
         """
         return text.lower().strip().replace(' ', '_').replace('-', '_')
-    
-    
+
+
+    @staticmethod
+    def to_camel_case_id(snake_case_str: str) -> str:
+        """
+        Convert a snake_case identifier (as produced by ``_clean_key``) to the
+        canonical camelCase field ID used across the application (frontend
+        input IDs, prefill payloads, measure metadata).
+
+        Parenthesised segments are handled specially so that e.g.
+        ``"durchschnittliche_abwassermenge_(ohne_regenwasser)"`` becomes
+        ``"durchschnittlicheAbwassermenge(ohneRegenwasser)"``.
+
+        @param snake_case_str: Identifier in snake_case format.
+
+        @return: camelCase identifier (unchanged if it contains no underscore).
+        """
+        if not snake_case_str or '_' not in snake_case_str:
+            return snake_case_str
+
+        # Remove underscores directly adjacent to parentheses
+        result = snake_case_str.replace('_(', '(').replace('_)', ')')
+
+        # Split on parentheses while keeping them as separate tokens
+        parts = re.split(r'([()])', result)
+
+        converted_parts = []
+        for part in parts:
+            if part in ('(', ')'):
+                converted_parts.append(part)
+            elif part:
+                words = part.split('_')
+                converted_parts.append(words[0] + ''.join(w.capitalize() for w in words[1:]))
+
+        return ''.join(converted_parts)
+
+
     def _read_data_section(self, df: pd.DataFrame) -> dict:
         """
         Discover the data-category rows in a standardised Excel sheet.

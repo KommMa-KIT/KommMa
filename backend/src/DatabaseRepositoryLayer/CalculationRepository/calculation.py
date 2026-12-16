@@ -235,7 +235,8 @@ class CalculationRepository:
 
         Matching is case-insensitive and whitespace-tolerant so that minor
         naming discrepancies between the frontend and the Excel template do
-        not cause silent data loss.
+        not cause silent data loss. Both sides use the canonical camelCase
+        field IDs (see ``BaseExcelProcessor.to_camel_case_id``).
 
         @param measure_meta: Metadata containing ``data_city_mapping``.
         @param input_json:   Full set of municipal inputs.
@@ -255,7 +256,6 @@ class CalculationRepository:
         missing = set(required) - set(filtered)
         if missing:
             # Log at DEBUG level since calculation will proceed with available parameters
-            # The formulas engine will handle missing values gracefully
             logger.debug(
                 "Calculating with partial input set: %d/%d parameters available",
                 len(filtered),

@@ -100,11 +100,13 @@ class MetaDataExtractor(BaseExcelProcessor):
         # Use base class method to read data section
         data_section = self._read_data_section(df)
         
-        # Map each category to its cell location in column F (Wert column)
+        # Map each category to its cell location in column F (Wert column).
+        # Keys are canonical camelCase field IDs (same format the frontend and
+        # the reference-commune prefill use), so payload keys match directly.
         for category_clean, row_number in data_section.items():
             cell_ref = f"F{row_number}"
-            data_mapping[category_clean] = cell_ref
-        
+            data_mapping[self.to_camel_case_id(category_clean)] = cell_ref
+
         return data_mapping
     
     
