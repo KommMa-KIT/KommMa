@@ -28,7 +28,7 @@ def raw_with_header_at(idx: int, header_cols: list[str], data_rows: list[dict]):
     df_raw.iat[idx, 3] = "Einheit"
     df_raw.iat[idx, 4] = "Selectable"
     df_raw.iat[idx, 5] = "Mandatory"
-    df_raw.iat[idx, 6] = "Description"
+    df_raw.iat[idx, 6] = "Beschreibung"
     df_raw.iat[idx, 7] = "Subinput von"
 
     df = pd.DataFrame(data_rows, columns=header_cols)
@@ -76,7 +76,7 @@ def test_build_input_object_number_with_unit_and_mandatory():
             "Datenkategorie": "Einwohnerzahl",
             "Input Type": "number",
             "Einheit": "E",
-            "Description": "desc",
+            "Beschreibung": "desc",
             "Mandatory": True,
             "Selectable": "",
         }
@@ -136,7 +136,7 @@ def test_extract_categories_from_file_groups_by_theme_and_resolves_subinputs(mon
         "Einheit",
         "Selectable",
         "Mandatory",
-        "Description",
+        "Beschreibung",
         "Subinput von",
     ]
 
@@ -149,7 +149,7 @@ def test_extract_categories_from_file_groups_by_theme_and_resolves_subinputs(mon
             "Einheit": "E",
             "Selectable": "",
             "Mandatory": True,
-            "Description": "parent",
+            "Beschreibung": "parent",
             "Subinput von": "",
         },
         {
@@ -159,7 +159,7 @@ def test_extract_categories_from_file_groups_by_theme_and_resolves_subinputs(mon
             "Einheit": "m3/a",
             "Selectable": "",
             "Mandatory": False,
-            "Description": "child",
+            "Beschreibung": "child",
             "Subinput von": "Kommunaler Haushalt",
         },
     ]

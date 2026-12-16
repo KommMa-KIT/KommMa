@@ -92,7 +92,9 @@ class DataCityCategoriesExtractor(InputParametersDataSource):
         category = row.get('Datenkategorie', '')
         input_type = row.get('Input Type', 'number')
         unit = row.get('Einheit', '')
-        description = row.get('Description', '')
+        # The Excel calculation sheets use the German column header "Beschreibung"
+        # (fall back to "Description" for backwards compatibility).
+        description = row.get('Beschreibung', row.get('Description', ''))
         mandatory = row.get('Mandatory', False)
 
         input_id = self._clean_key(str(category))
