@@ -251,7 +251,8 @@ class CalculationAPI(ICalculationEngine):
 
         Iterates over every field in ``raw_results`` and classifies it as
         a time, cost, or climate field.  For cost and climate dimensions the
-        **worst** (highest) scale across multiple sub-fields is taken.
+        **highest** scale across multiple sub-fields is taken (for cost the
+        highest scale is the worst category, for climate the best impact).
 
         ``None`` values are replaced with ``0`` to prevent frontend errors
         (e.g. calling ``.toLocaleString()`` on ``null``).
@@ -298,7 +299,7 @@ class CalculationAPI(ICalculationEngine):
                 if werte_value is not None and frontend_field:
                     values[frontend_field] = werte_value
 
-            # Climate / THG — take the worst (max) scale
+            # Climate / THG — take the highest scale (best impact, 1-5)
             elif "thg" in field_lower or "emissionen" in field_lower or "kgco2e" in field_lower:
                 if scale_value is not None:
                     prev = scales["climateScale"]
@@ -328,9 +329,11 @@ class CalculationAPI(ICalculationEngine):
         """
         Compute normalised 0-100 scores so measures are comparable.
 
-        Formula:  ``score = (x_max - x) / (x_max - x_min) * 100``
-
-        A **lower** raw value yields a **higher** score (better outcome).
+        Formula:  ``score = (x_max - x) / (x_max - x_min) * 100`` for time and
+        cost, where a **lower** raw value yields a **higher** score (better
+        outcome).  For ``climateScore`` the direction is inverted,
+        ``score = (x - x_min) / (x_max - x_min) * 100``, because higher
+        emission **savings** are better.
 
         Dimensions
             - ``timeScore``    <- ``time``
@@ -390,7 +393,11 @@ class CalculationAPI(ICalculationEngine):
                 xmin, xmax = r["xmin"], r["xmax"]
                 if xmax == xmin:
                     m[score_key] = 50   # all measures equal → neutral
+                elif score_key == "climateScore":
+                    # emission savings: higher raw value is better
+                    m[score_key] = round((x - xmin) / (xmax - xmin) * 100)
                 else:
+                    # time / cost: lower raw value is better
                     m[score_key] = round((xmax - x) / (xmax - xmin) * 100)
 
         return measures

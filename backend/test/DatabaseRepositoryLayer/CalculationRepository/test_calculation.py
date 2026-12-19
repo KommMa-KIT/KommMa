@@ -235,6 +235,37 @@ def test_apply_scale_mappings_maps_cost_time_and_thg(repo: CalculationRepository
     assert 1 <= m2["jährliche_thg_emissionen_in_kgco2e"]["scale"] <= 5
 
 
+def test_apply_scale_mappings_negates_thg_emissions_to_savings(repo: CalculationRepository):
+    # Raw Excel THG values are signed emissions: negative = savings (good).
+    # After mapping, werte must be positive savings (higher = better).
+    results = [
+        {
+            "measure_id": "M01",
+            "raw_results": {
+                "jährliche_thg_emissionen_in_kgco2e": {"scale": "ignored", "werte": -900.0},
+            },
+        },
+        {
+            "measure_id": "M02",
+            "raw_results": {
+                "jährliche_thg_emissionen_in_kgco2e": {"scale": "ignored", "werte": 100.0},
+            },
+        },
+    ]
+
+    mapped = repo._apply_scale_mappings(results)
+
+    m1 = mapped[0]["raw_results"]["jährliche_thg_emissionen_in_kgco2e"]
+    m2 = mapped[1]["raw_results"]["jährliche_thg_emissionen_in_kgco2e"]
+
+    # emissions -900 -> savings +900 ; emissions +100 -> savings -100
+    assert m1["werte"] == 900.0
+    assert m2["werte"] == -100.0
+    # higher savings must get the higher scale (5 = best climate impact)
+    assert m1["scale"] == 5
+    assert m2["scale"] == 1
+
+
 def test_thg_mapping_helpers_cover_empty_single_and_percentile():
     assert _build_thg_mapping([])["method"] == "empty"
     assert _build_thg_mapping([10.0])["method"] == "single_value"

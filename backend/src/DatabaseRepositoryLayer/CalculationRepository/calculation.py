@@ -345,13 +345,22 @@ class CalculationRepository:
             - **THG / Climate** fields -- percentile-based relative ranking
               across all measures in the current batch.
 
-        The mapping mutates ``val["scale"]`` in-place for efficiency.
+        Raw THG values are **signed emissions** (negative = savings). They are
+        negated here so that downstream consumers (scale mapping, frontend
+        ``*EmissionSavings`` fields) work with positive savings, where a
+        higher value is better.
+
+        The mapping mutates ``val["scale"]`` and ``val["werte"]`` in-place
+        for efficiency.
 
         @param results: List of raw result dicts from formula evaluation.
 
-        @return: The same list with ``scale`` values replaced by integers.
+        @return: The same list with ``scale`` values replaced by integers and
+                 THG ``werte`` negated to positive savings.
         """
-        # Collect all THG values for relative percentile scaling
+        # Collect all THG values for relative percentile scaling.
+        # Raw Excel values are signed emissions (negative = savings); negate
+        # them so that from here on THG values are positive savings.
         thg_values: List[float] = []
         for r in results:
             if "error" in r:
@@ -360,7 +369,8 @@ class CalculationRepository:
                 if isinstance(val, dict) and _is_thg_field(key):
                     w = val.get("werte")
                     if isinstance(w, (int, float)):
-                        thg_values.append(w)
+                        val["werte"] = -w
+                        thg_values.append(-w)
 
         thg_mapping = _build_thg_mapping(thg_values)
 

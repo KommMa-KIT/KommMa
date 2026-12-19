@@ -299,6 +299,18 @@ class TestCalculateNormalisedScores:
         assert cheap["costScore"] > expensive["costScore"]
         assert cheap["timeScore"] > expensive["timeScore"]
 
+    def test_higher_emission_savings_get_higher_climate_score(self, api: CalculationAPI):
+        measures = [
+            {"measureId": "low", "time": 10, "totalCost": 5000, "ongoingEmissionSavings": 50},
+            {"measureId": "high", "time": 10, "totalCost": 5000, "ongoingEmissionSavings": 900},
+        ]
+        result = api._calculate_normalised_scores(measures)
+        low = next(m for m in result if m["measureId"] == "low")
+        high = next(m for m in result if m["measureId"] == "high")
+        assert high["climateScore"] > low["climateScore"]
+        assert high["climateScore"] == 100
+        assert low["climateScore"] == 0
+
     def test_equal_values_get_neutral_score(self, api: CalculationAPI):
         measures = [
             {"measureId": "A", "time": 10, "totalCost": 5000, "ongoingEmissionSavings": 100},
